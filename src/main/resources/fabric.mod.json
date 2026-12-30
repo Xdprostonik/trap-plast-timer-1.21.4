@@ -2,28 +2,27 @@
 	"schemaVersion": 1,
 	"id": "trap-plast-timer",
 	"version": "${version}",
-	"name": "Trap Plast Timer",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Trap & Plast Timer",
+	"description": "Клиентский таймер трапок и пластов для PvP-серверов (FunTime и подобных): свои таймеры над хотбаром, вражеские 3D-плашки в мире и мини-список при отвороте. Меню — клавиша \\, вкл/выкл в бою — клавиша Ъ.",
 	"authors": [
-		"Me!"
+		"Xdprostonik"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"sources": "https://github.com/Xdprostonik/trap-plast-timer-1.21.4"
 	},
 	"license": "CC0-1.0",
 	"icon": "assets/trap-plast-timer/icon.png",
-	"environment": "*",
+	"environment": "client",
 	"entrypoints": {
-		"main": [
-			"com.example.trapplast.TrapPlastTimer"
+		"client": [
+			"com.example.trapplast.TrapPlastTimerClient"
 		]
 	},
 	"mixins": [
 		"trap-plast-timer.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.20.1",
+		"fabricloader": ">=0.16.0",
 		"minecraft": "~1.21.4",
 		"java": ">=21",
 		"fabric-api": "*"
