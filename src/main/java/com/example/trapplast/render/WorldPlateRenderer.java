@@ -91,7 +91,12 @@ public final class WorldPlateRenderer {
 
 			float scale = BASE_TEXT_SCALE * (float) config.plateScale;
 			boolean showBar = config.progressBarAndColor;
+			// Альфа чёрного прямоугольника плашки — напрямую из ползунка «Фон плашки»
+			// (в квадах POSITION_COLOR это четвёртый float-канал color(r,g,b,a)).
 			float alpha = (float) config.plateBackgroundAlpha;
+			// Альфа текста и заливки полоски — ползунок «Текст плашки» (ARGB в TextRenderer.draw).
+			float textAlpha = (float) config.plateTextAlpha;
+			int textAlphaByte = Math.round(textAlpha * 255.0f);
 
 			// Все квады подложек/полосок всех плашек собираем в один BufferBuilder.
 			BufferBuilder buffer = Tessellator.getInstance()
@@ -132,9 +137,11 @@ public final class WorldPlateRenderer {
 					float barHalfWidth = plateHalfWidth - padX;
 					float barTop = textRenderer.fontHeight + barGap;
 					float barBottom = barTop + barHeight;
-					// Фон полоски.
+					// Фон полоски: альфа привязана к фону плашки, но не ниже 0.45,
+					// чтобы трек полоски не растворялся при прозрачном фоне.
+					float trackAlpha = Math.max(alpha, 0.45f);
 					addQuad(buffer, matrix, -barHalfWidth, barTop, barHalfWidth, barBottom, -1.0f,
-							0.28f, 0.28f, 0.28f, 1.0f);
+							0.28f, 0.28f, 0.28f, trackAlpha);
 					// Заливка по доле оставшегося времени (слева направо убывает).
 					float filledHalfWidth = barHalfWidth * (float) timer.fractionRemaining(now);
 					if (filledHalfWidth > 0.0f) {
@@ -142,12 +149,13 @@ public final class WorldPlateRenderer {
 						float g = ((textColor >> 8) & 0xFF) / 255.0f;
 						float b = (textColor & 0xFF) / 255.0f;
 						addQuad(buffer, matrix, -barHalfWidth, barTop,
-								-barHalfWidth + filledHalfWidth * 2.0f, barBottom, -0.5f, r, g, b, 1.0f);
+								-barHalfWidth + filledHalfWidth * 2.0f, barBottom, -0.5f, r, g, b, textAlpha);
 					}
 				}
 
 				// Текст: слой NORMAL = depth test включён, сквозь стены не виден.
-				textRenderer.draw(text, -textWidth / 2.0f, 0.0f, textColor, false,
+				int argbTextColor = (textAlphaByte << 24) | (textColor & 0xFFFFFF);
+				textRenderer.draw(text, -textWidth / 2.0f, 0.0f, argbTextColor, false,
 						matrix, immediate, TextLayerType.NORMAL, 0,
 						LightmapTextureManager.MAX_LIGHT_COORDINATE);
 

@@ -174,10 +174,11 @@ public final class TimerManager {
 		BlockHitResult hit = world.raycast(new RaycastContext(eye, end,
 				RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, player));
 		if (hit.getType() == HitResult.Type.BLOCK) {
-			// Центр блока + подъём над ним: плашка висит чуть выше самой постройки.
-			return Vec3d.ofCenter(hit.getBlockPos()).add(0.0, 0.65, 0.0);
+			// Центр блока + 1.5: плашка парит над верхней гранью блока/крышей коробки,
+			// а не внутри сплошных блоков, где её перекрыл бы depth test.
+			return Vec3d.ofCenter(hit.getBlockPos()).add(0.0, 1.5, 0.0);
 		}
-		return player.getPos().add(0.0, 1.5, 0.0);
+		return player.getPos().add(0.0, 2.8, 0.0);
 	}
 
 	/** Якорь для триггера уменьшения стака: трапка — над игроком, пласт — перед игроком. */
@@ -188,7 +189,8 @@ public final class TimerManager {
 			return eye.add(look.x * PLAST_ANCHOR_DISTANCE, look.y * PLAST_ANCHOR_DISTANCE,
 					look.z * PLAST_ANCHOR_DISTANCE);
 		}
-		return player.getPos().add(0.0, 1.5, 0.0);
+		// Над крышей коробки 5x5x5: +2.8 от ног — плашка не уходит внутрь стен.
+		return player.getPos().add(0.0, 2.8, 0.0);
 	}
 
 	// -------------------------------------------------------------- тик/поллинг
@@ -393,19 +395,23 @@ public final class TimerManager {
 		return blocks;
 	}
 
-	/** Геометрический центр блоков + подъём: плашка висит чуть выше центра коробки. */
+	/**
+	 * Центр появившихся блоков по XZ, а по Y — над самой верхней частью коробки:
+	 * центр трапки внутри сплошных блоков 5x5x5 при включённом depth test
+	 * перекрыт стенками, поэтому плашка парит чуть выше крыши.
+	 */
 	private static Vec3d centroidOf(Set<Long> blocks) {
 		double sumX = 0.0;
-		double sumY = 0.0;
 		double sumZ = 0.0;
+		double maxCenterY = Double.NEGATIVE_INFINITY;
 		for (long packed : blocks) {
 			Vec3d center = Vec3d.ofCenter(BlockPos.fromLong(packed));
 			sumX += center.x;
-			sumY += center.y;
 			sumZ += center.z;
+			maxCenterY = Math.max(maxCenterY, center.y);
 		}
 		int n = Math.max(1, blocks.size());
-		return new Vec3d(sumX / n, sumY / n + 0.6, sumZ / n);
+		return new Vec3d(sumX / n, maxCenterY + 1.1, sumZ / n);
 	}
 
 	/** Какая рука поднята: та, в которой лежит трапка/пласт (главная в приоритете). */
