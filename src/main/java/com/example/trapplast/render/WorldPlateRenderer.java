@@ -16,6 +16,7 @@ import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
@@ -28,7 +29,10 @@ import com.example.trapplast.timer.ActiveTimer;
 import com.example.trapplast.timer.TimerManager;
 
 /**
- * Вражеские 3D billboard-плашки в мире (WorldRenderEvents.AFTER_ENTITIES).
+ * Вражеские 3D billboard-плашки в мире (WorldRenderEvents.LAST — самый поздний
+ * этап мирового рендера: непрозрачные и полупрозрачные слои уже в фреймбуфере,
+ * depth buffer цел, плашку не перекрывают ни частицы, ни прозрачная террейна;
+ * текст при этом — через Immediate-буферы с явным flush).
  *
  * <p>Плашка всегда повёрнута лицом к камере (умножаем на кватернион камеры,
  * как ванильный рендер никнеймов), размер — в «текстовых» единицах с масштабом
@@ -49,19 +53,21 @@ public final class WorldPlateRenderer {
 	}
 
 	public static void register() {
-		WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+		WorldRenderEvents.LAST.register(context -> {
 			ModConfig config = ModConfig.get();
 			if (!config.enabled || !config.enemyPlatesEnabled) {
-				return;
-			}
-			MatrixStack matrices = context.matrixStack();
-			if (matrices == null || context.consumers() == null) {
 				return;
 			}
 			MinecraftClient client = MinecraftClient.getInstance();
 			if (client.textRenderer == null) {
 				return;
 			}
+			// В LAST буферизованных consumers у контекста уже нет — берём Immediate
+			// напрямую у BufferBuilderStorage и флашим его сами после текста.
+			VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
+			// Свой стек с гарантированным identity-базисом, не зависящий от состояния
+			// стека рендерера мира в этой точке кадра.
+			MatrixStack matrices = new MatrixStack();
 
 			long now = System.currentTimeMillis();
 			List<ActiveTimer> timers = TimerManager.INSTANCE.getEnemyTimers(now);
@@ -142,7 +148,7 @@ public final class WorldPlateRenderer {
 
 				// Текст: слой NORMAL = depth test включён, сквозь стены не виден.
 				textRenderer.draw(text, -textWidth / 2.0f, 0.0f, textColor, false,
-						matrix, context.consumers(), TextLayerType.NORMAL, 0,
+						matrix, immediate, TextLayerType.NORMAL, 0,
 						LightmapTextureManager.MAX_LIGHT_COORDINATE);
 
 				matrices.pop();
@@ -155,6 +161,8 @@ public final class WorldPlateRenderer {
 			RenderSystem.enableDepthTest();
 			BufferRenderer.drawWithGlobalProgram(buffer.end());
 			RenderSystem.disableBlend();
+			// Флаш текстовых слоёв (depth test включён слоем NORMAL).
+			immediate.draw();
 		});
 	}
 
