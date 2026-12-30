@@ -37,7 +37,7 @@ public class SettingsScreen extends Screen {
 		int rightX = leftX + columnWidth + gap;
 
 		// На маленьких окнах ряды чуть плотнее, чтобы всё помещалось.
-		int rowStep = this.height < 280 ? 21 : 23;
+		int rowStep = this.height < 300 ? 21 : 23;
 		int leftY = 40;
 		int rightY = 40;
 
@@ -62,6 +62,9 @@ public class SettingsScreen extends Screen {
 		leftY += rowStep;
 		addToggle(leftX, leftY, columnWidth, "Только кастомные предметы", () -> config.requireCustomItems,
 				v -> config.requireCustomItems = v);
+		leftY += rowStep;
+		addToggle(leftX, leftY, columnWidth, "Детект по уменьшению стака в руке", () -> config.stackDecreaseDetection,
+				v -> config.stackDecreaseDetection = v);
 
 		// --- Правая колонка: ползунки ---
 		addSlider(rightX, rightY, columnWidth, "Масштаб плашки",
