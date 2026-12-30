@@ -73,9 +73,14 @@ public class SettingsScreen extends Screen {
 				v -> String.format(Locale.ROOT, "Масштаб плашки: %.2fx", v));
 		rightY += rowStep;
 		addSlider(rightX, rightY, columnWidth, "Прозрачность фона плашки",
-				0.05, 1.0, 0.05, config.plateBackgroundAlpha,
+				0.0, 1.0, 0.01, config.plateBackgroundAlpha,
 				v -> config.plateBackgroundAlpha = v,
 				v -> String.format(Locale.ROOT, "Фон плашки: %.0f%%", v * 100.0));
+		rightY += rowStep;
+		addSlider(rightX, rightY, columnWidth, "Прозрачность текста плашки",
+				0.05, 1.0, 0.01, config.plateTextAlpha,
+				v -> config.plateTextAlpha = v,
+				v -> String.format(Locale.ROOT, "Текст плашки: %.0f%%", v * 100.0));
 		rightY += rowStep;
 		addSlider(rightX, rightY, columnWidth, "Свой таймер: смещение Y",
 				-30.0, 80.0, 1.0, config.ownTimerYOffset,

@@ -52,8 +52,10 @@ public final class ModConfig {
 	// --- Ползунки ---
 	/** Масштаб 3D-плашки, 0.5 .. 2.0. */
 	public double plateScale = 1.0;
-	/** Прозрачность чёрного фона плашки, 0.05 .. 1.0. */
+	/** Прозрачность чёрного фона плашки, 0.0 .. 1.0 (альфа чёрного прямоугольника в рендере). */
 	public double plateBackgroundAlpha = 0.75;
+	/** Прозрачность текста плашки (и заливки полоски прогресса), 0.05 .. 1.0. */
+	public double plateTextAlpha = 1.0;
 	/** Смещение по Y текста своего таймера над хотбаром, -30 .. 80. */
 	public int ownTimerYOffset = 0;
 	/** Мини-список: отступ от правого края экрана. */
@@ -111,7 +113,8 @@ public final class ModConfig {
 	/** Ограничивает числовые поля допустимыми диапазонами (страховка от ручной правки JSON). */
 	public void normalize() {
 		plateScale = clamp(plateScale, 0.5, 2.0);
-		plateBackgroundAlpha = clamp(plateBackgroundAlpha, 0.05, 1.0);
+		plateBackgroundAlpha = clamp(plateBackgroundAlpha, 0.0, 1.0);
+		plateTextAlpha = clamp(plateTextAlpha, 0.05, 1.0);
 		ownTimerYOffset = (int) clamp(ownTimerYOffset, -30, 80);
 		miniListOffsetX = (int) clamp(miniListOffsetX, 0, 600);
 		miniListOffsetY = (int) clamp(miniListOffsetY, 0, 600);
